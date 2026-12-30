@@ -1,10 +1,9 @@
 import express from 'express';
 import cors from 'cors';
-import connectToDatabase from "./db.js";
+import db from "./db.js";
 
 const app = express();
 const PORT = process.env.PORT || 8081;
-const db = connectToDatabase();
 
 app.use(
   cors({
@@ -48,5 +47,19 @@ if (process.env.NODE_ENV !== "production") {
     console.log(`Server started on port ${PORT}`);
   });
 }
+
+async function shutdown(){
+  console.log("Shutting down server...");
+  server.close(async() => { //stop accepting new HTTP requests
+    console.log("Server closed.");
+    await db.end();
+    console.log("Database connection closed.");
+    process.exit(0);
+  });
+}
+
+process.on("SIGINT", shutdown); 
+process.on("SIGTERM", shutdown);
+
 
 export default app;
